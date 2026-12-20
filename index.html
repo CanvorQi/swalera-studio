@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swalera Studio</title>
+  <meta name="theme-color" content="#14141e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Swalera Studio</h1>
+    <div class="row">
+      <button type="button" id="undo" disabled>Geri al</button>
+      <button type="button" id="new">Yeni</button>
+      <button type="button" id="random" class="primary">Rastgele</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="preview">
+      <canvas id="stage" width="64" height="52" role="img" aria-label="Karakter önizlemesi"></canvas>
+      <div class="row" id="pose">
+        <button type="button" data-direction="left" aria-label="Sola dön">◀</button>
+        <button type="button" data-direction="down" aria-label="Öne dön">▼</button>
+        <button type="button" data-direction="up" aria-label="Arkaya dön">▲</button>
+        <button type="button" data-direction="right" aria-label="Sağa dön">▶</button>
+        <button type="button" id="walk" aria-pressed="true">Yürüt</button>
+      </div>
+      <label class="field" for="name">Karakterin adı</label>
+      <input id="name" type="text" maxlength="24" autocomplete="off" spellcheck="false">
+      <div class="row fill">
+        <button type="button" id="save" class="primary">Kaydet</button>
+        <button type="button" id="save-copy" hidden>Kopyasını kaydet</button>
+      </div>
+    </div>
+
+    <div id="editor">
+      <div id="tabs" role="tablist" aria-label="Karakter özellikleri"></div>
+      <div id="controls" role="tabpanel"></div>
+    </div>
+
+    <section id="output">
+      <h2>PNG olarak indir</h2>
+      <canvas id="sheet" width="80" height="128" role="img" aria-label="Tüm yönler ve yürüme kareleri"></canvas>
+      <label class="field" for="scale">Boyut</label>
+      <select id="scale">
+        <option value="1">1x (oyun için)</option>
+        <option value="4">4x büyük</option>
+        <option value="10">10x çok büyük</option>
+      </select>
+      <button type="button" id="download-sheet" class="primary">Tüm kareleri indir</button>
+      <button type="button" id="download-pose">Yalnızca bu pozu indir</button>
+    </section>
+  </main>
+
+  <section class="shelf">
+    <h2>Hazır karakterler</h2>
+    <div class="cards" id="presets"></div>
+  </section>
+
+  <section class="shelf">
+    <div class="shelf-head">
+      <h2>Kayıtlı karakterlerim</h2>
+      <div class="row">
+        <button type="button" id="export">Yedeği indir</button>
+        <button type="button" id="import">Yedekten ekle</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <p id="library-empty">Henüz kayıt yok. Karakterini tasarlayıp Kaydet'e basınca burada görünür.</p>
+    <div class="cards" id="library"></div>
+  </section>
+
+  <div id="toast" role="status"></div>
+
+  <script src="js/parts.js"></script>
+  <script src="js/palette.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/character.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
