@@ -52,7 +52,7 @@ function composeCell(c, dir, frame) {
     }
   };
 
-  const { skinFrom: sleeveEnd } = SLEEVES[c.sleeves];
+  const { skinFrom: sleeveEnd } = TOPS[c.top].bare ? SLEEVES.none : SLEEVES[c.sleeves];
   const gloveFrom = sleeveEnd > 3 ? 3 : 2;
   const sleeve = (key, index) => {
     const part = (index >= sleeveEnd && TO_SKIN[key]) || key;

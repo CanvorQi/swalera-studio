@@ -34,6 +34,13 @@ const PRESETS = [
   { name: 'Kabare yıldızı', skin: 'brown', eyes: 'lashes', eyeColor: '#8a5228', eyeshadow: true, eyeshadowColor: '#1f8a8a', lipstick: true, hair: 'bob', hairColor: '#3b2d3a', earrings: 'stud', earringColor: '#f4f2ff', hat: 'feather', hatColor: '#2fb5a8', bandColor: '#c99a2e', neck: 'necklace', neckColor: '#f4f2ff', gloves: true, gloveColor: '#f2ead8', top: 'sequin', topColor: '#277a80', topColor2: '#f2c84b', sleeves: 'none', legs: 'tieredSkirt', legsColor: '#277a80', shoes: 'heels', shoesColor: '#c99a2e' },
   { name: 'Kraliçe', skin: 'deep', eyes: 'cateye', eyeColor: '#c99a2e', eyeshadow: true, eyeshadowColor: '#c99a2e', lipstick: true, lipColor: '#a8235f', hair: 'glam', hairColor: '#3b2d3a', earrings: 'hoop', hat: 'crown', hatColor: '#f0b62e', bandColor: '#c2383f', neck: 'fur', neckColor: '#f4f2ff', top: 'gown', topColor: '#61399a', topColor2: '#f0b62e', sleeves: 'long', legs: 'longSkirt', legsColor: '#61399a' },
   { name: 'Pop yıldızı', eyes: 'cateye', eyeColor: '#3f6f9c', eyeshadow: true, eyeshadowColor: '#d76a9a', lipstick: true, lipColor: '#e0526e', hair: 'highpony', hairColor: '#e0a53a', hairEffect: 'ombre', hairColor2: '#ff5fa2', earrings: 'hoop', neck: 'choker', neckColor: '#3b2d3a', top: 'biker', topColor: '#dd5a70', topColor2: '#f4f2ff', sleeves: 'long', legs: 'tieredSkirt', legsColor: '#4d65b4', shoes: 'heels', shoesColor: '#f4f2ff' },
+  { name: 'Femme fatale', skin: 'fair', eyes: 'cateye', eyeColor: '#3f7a4a', eyeshadow: true, eyeshadowColor: '#3b2d3a', lipstick: true, lipColor: '#c2383f', beautyMark: true, hair: 'wavy', hairColor: '#3b2d3a', earrings: 'stud', earringColor: '#f4f2ff', neck: 'choker', neckColor: '#3b2d3a', gloves: true, gloveColor: '#3b2d3a', top: 'corset', topColor: '#3b2d3a', topColor2: '#c2383f', sleeves: 'none', legs: 'slitSkirt', legsColor: '#3b2d3a', shoes: 'heels', shoesColor: '#c2383f' },
+  { name: 'Parti kızı', eyes: 'lashes', eyeColor: '#3f6f9c', eyeshadow: true, eyeshadowColor: '#d76a9a', lipstick: true, lipColor: '#e0526e', hair: 'long', hairColor: '#e0a53a', earrings: 'hoop', top: 'bustier', topColor: '#dd5a70', sleeves: 'none', legs: 'miniSkirt', legsColor: '#dd5a70', shoes: 'heels', shoesColor: '#f2c84b' },
+  { name: 'Tango dansçısı', skin: 'tan', eyes: 'cateye', eyeColor: '#8a5228', lipstick: true, lipColor: '#a8235f', hair: 'bun', hairColor: '#3b2d3a', hat: 'flower', hatColor: '#c2383f', earrings: 'hoop', top: 'halter', topColor: '#c2383f', sleeves: 'none', legs: 'slitSkirt', legsColor: '#c2383f', shoes: 'heels', shoesColor: '#3b2d3a' },
+  { name: 'Gece kuşu', eyes: 'cateye', eyeColor: '#9a3f9c', eyeshadow: true, eyeshadowColor: '#9a3f9c', lipstick: true, lipColor: '#6d3a7a', hair: 'highpony', hairColor: '#3b2d3a', earrings: 'hoop', earringColor: '#bcc3d0', neck: 'necklace', neckColor: '#bcc3d0', top: 'plunge', topColor: '#463c50', sleeves: 'long', legs: 'miniSkirt', legsColor: '#463c50', shoes: 'boots', shoesColor: '#3b2d3a' },
+  { name: 'Kovboy kızı', skin: 'light', eyes: 'lashes', eyeColor: '#3f7a4a', lipstick: true, hair: 'braids', hairColor: '#bf5524', hat: 'straw', hatColor: '#b5783f', bandColor: '#5a3a30', top: 'knotted', topColor: '#c2383f', sleeves: 'short', legs: 'hotpants', legsColor: '#3c7ab0', shoes: 'boots', shoesColor: '#8f5630' },
+  { name: 'Plaj kızı', skin: 'tan', eyes: 'happy', lipstick: true, lipColor: '#e8837a', hair: 'wavy', hairColor: '#e0a53a', hat: 'straw', hatColor: '#f0b62e', bandColor: '#dd5a70', face: 'sunglasses', top: 'bikini', topColor: '#dd5a70', sleeves: 'none', legs: 'hotpants', legsColor: '#3c7ab0', shoes: 'bare' },
+  { name: 'Rock kızı', skin: 'fair', eyes: 'cateye', eyeColor: '#2f9aa8', eyeshadow: true, eyeshadowColor: '#3b2d3a', blush: false, lipstick: true, lipColor: '#3b2d3a', hair: 'undercut', hairColor: '#3b2d3a', hairEffect: 'streak', hairColor2: '#e83f5b', earrings: 'hoop', earringColor: '#bcc3d0', neck: 'choker', neckColor: '#3b2d3a', top: 'crop', topColor: '#3b2d3a', sleeves: 'none', legs: 'pants', legsColor: '#2b2233', shoes: 'boots', shoesColor: '#3b2d3a' },
 ].map((preset) => ({ ...DEFAULT_CHARACTER, ...preset }));
 
 const CHOICES = { skin: SKINS, eyes: EYES, hair: HAIR, beard: BEARD, earrings: EARRINGS, hairEffect: HAIR_EFFECTS, hat: HATS, face: FACE_ITEMS, neck: NECK_ITEMS, top: TOPS, sleeves: SLEEVES, legs: LEGS, shoes: SHOES };
@@ -57,8 +64,8 @@ const maybe = (chance, choices) => (Math.random() < chance ? pick(Object.keys(ch
 
 function randomCharacter(name) {
   const hairColor = pick(SWATCHES.hair);
-  const top = pick(Object.keys(TOPS));
-  const legs = pick(Object.keys(LEGS));
+  const top = pick(Object.keys(TOPS).filter((key) => key !== 'nude'));
+  const legs = pick(Object.keys(LEGS).filter((key) => key !== 'nude'));
   const topColor = pick(SWATCHES.cloth);
   const others = SWATCHES.cloth.filter((color) => color !== topColor);
   const hat = maybe(0.5, HATS);
