@@ -77,5 +77,6 @@ function buildPalette(c) {
     ...ramp('D890', second, [-0.48, -0.2, 0, 0.25]),
     ...ramp('Llmn', c.legsColor, [-0.5, -0.28, -0.12, 0]),
     ...ramp('Bpq', c.shoesColor, [-0.58, -0.26, 0]),
+    ...ramp('KMN', c.stockingColor, [-0.5, -0.2, 0]),
   };
 }

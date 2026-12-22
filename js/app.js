@@ -10,6 +10,7 @@ const tiles = (key, label, crop, show) => ({ type: 'tiles', key, label, crop, sh
 const color = (key, label, swatches, show) => ({ type: 'color', key, label, swatches, show });
 const SECTIONS = [
   { label: 'Yüz', controls: [
+    tiles('body', 'Cinsiyet', TORSO),
     { type: 'skin', key: 'skin', label: 'Ten rengi' },
     tiles('eyes', 'Gözler', HEAD),
     color('eyeColor', 'Göz rengi', 'eyes', (c) => !['dots', 'happy'].includes(c.eyes)),
@@ -51,12 +52,14 @@ const SECTIONS = [
   { label: 'Alt', controls: [
     tiles('legs', 'Alt giyim', FEET),
     color('legsColor', 'Alt giyim rengi', 'cloth'),
+    tiles('stockings', 'Çorap', FEET),
+    color('stockingColor', 'Çorap rengi', 'cloth', (c) => c.stockings !== 'none'),
     tiles('shoes', 'Ayakkabı', FEET),
     color('shoesColor', 'Ayakkabı rengi', 'leather', (c) => c.shoes !== 'bare'),
   ] },
 ];
 
-const state = { character: { ...DEFAULT_CHARACTER }, savedId: null, library: [], direction: 'down', walking: true };
+const state = { character: { ...DEFAULT_CHARACTER }, savedId: null, library: [], direction: 'down', walking: true, pose: 'walk' };
 const undoStack = [];
 let committed = '';
 let refreshers = [];
@@ -337,6 +340,7 @@ const STEP = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] };
 const held = new Set();
 const position = { x: 0, y: 0 };
 let walkTime = 0;
+let poseTime = 0;
 let lastTime = 0;
 let grass;
 
@@ -367,7 +371,7 @@ function buildGrass() {
 function drawStage(time) {
   const dt = Math.min(0.1, (time - lastTime) / 1000);
   lastTime = time;
-  const walking = state.walking || held.size > 0;
+  const walking = state.pose === 'walk' && (state.walking || held.size > 0);
   walkTime = walking ? walkTime + dt : 0;
   if (walking) {
     const [dx, dy] = STEP[state.direction];
@@ -379,10 +383,21 @@ function drawStage(time) {
   const oy = -Math.floor(position.y);
   for (const x of [ox, ox + STAGE_W]) for (const y of [oy, oy + STAGE_W]) ctx.drawImage(grass, x, y);
   ctx.fillStyle = 'rgba(20, 40, 40, 0.35)';
-  ctx.fillRect(26, 41, 12, 3);
-  ctx.fillRect(25, 42, 14, 1);
-  const step = Math.floor((walkTime / WALK_CYCLE) * WALK_ORDER.length) % WALK_ORDER.length;
-  drawCharacter(ctx, state.character, state.direction, WALK_ORDER[step], 24, 11);
+  if (state.pose === 'lie') {
+    ctx.fillRect(18, 41, 28, 3);
+    ctx.fillRect(17, 42, 30, 1);
+  } else {
+    ctx.fillRect(26, 41, 12, 3);
+    ctx.fillRect(25, 42, 14, 1);
+  }
+  if (state.pose === 'walk') {
+    const step = Math.floor((walkTime / WALK_CYCLE) * WALK_ORDER.length) % WALK_ORDER.length;
+    drawCharacter(ctx, state.character, state.direction, WALK_ORDER[step], 24, 11);
+  } else {
+    const { order, speed } = POSES[state.pose];
+    poseTime += dt;
+    drawPose(ctx, state.character, state.direction, state.pose, order[Math.floor(poseTime / speed) % order.length], 24 - SLOT_X, 11);
+  }
   requestAnimationFrame(drawStage);
 }
 
@@ -394,6 +409,13 @@ function face(direction) {
 function setWalking(walking) {
   state.walking = walking;
   $('#walk').setAttribute('aria-pressed', walking);
+  if (walking) setPose('walk');
+}
+
+function setPose(pose) {
+  state.pose = pose;
+  poseTime = 0;
+  $('#motion').value = pose;
 }
 
 const KEYS = { ArrowDown: 'down', ArrowUp: 'up', ArrowLeft: 'left', ArrowRight: 'right', KeyS: 'down', KeyW: 'up', KeyA: 'left', KeyD: 'right' };
@@ -413,7 +435,15 @@ function bindEvents() {
   $('#save').addEventListener('click', () => save(false));
   $('#save-copy').addEventListener('click', () => save(true));
   $('#download-sheet').addEventListener('click', () => downloadPng(sheetCanvas(state.character), ''));
-  $('#download-pose').addEventListener('click', () => downloadPng(poseCanvas(state.character, state.direction), '_poz'));
+  $('#download-pose').addEventListener('click', () => downloadPng(state.pose === 'walk'
+    ? poseCanvas(state.character, state.direction)
+    : poseSlotCanvas(state.character, state.direction, state.pose), '_poz'));
+  $('#download-poses').addEventListener('click', () => downloadPng(posesSheetCanvas(state.character), '_hareketler'));
+  $('#motion').append(...Object.entries(POSES).map(([id, pose]) => element('option', { value: id, textContent: pose.name })));
+  $('#motion').addEventListener('change', (event) => {
+    setPose(event.target.value);
+    setWalking(state.pose === 'walk');
+  });
   $('#export').addEventListener('click', exportBackup);
   $('#import').addEventListener('click', () => $('#import-file').click());
   $('#import-file').addEventListener('change', (event) => {
@@ -434,6 +464,7 @@ function bindEvents() {
     event.preventDefault();
     held.add(event.code);
     face(direction);
+    if (state.pose !== 'walk') setPose('walk');
   });
   addEventListener('keyup', (event) => held.delete(event.code));
   addEventListener('blur', () => held.clear());
@@ -444,7 +475,10 @@ committed = snapshot();
 buildGrass();
 buildTabs();
 bindEvents();
-$('#presets').append(...PRESETS.map((preset) => card(preset, () => open(preset))));
+for (const [id, body] of [['#presets-female', 'female'], ['#presets-male', 'male']]) {
+  $(id).append(...PRESETS.filter((preset) => preset.body === body).map((preset) => card(preset, () => open(preset))));
+}
+$('#outfits').append(...PRESETS.map((preset) => card(preset, () => change(Object.fromEntries(OUTFIT_KEYS.map((key) => [key, preset[key]]))))));
 face('down');
 setWalking(!matchMedia('(prefers-reduced-motion: reduce)').matches);
 showSection(0);

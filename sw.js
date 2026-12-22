@@ -1,5 +1,5 @@
 // Bump the version when a file is added to or removed from FILES.
-const CACHE = 'swalera-studio-v1';
+const CACHE = 'swalera-studio-v2';
 const FILES = [
   './',
   'index.html',
@@ -8,6 +8,7 @@ const FILES = [
   'js/parts.js',
   'js/palette.js',
   'js/render.js',
+  'js/poses.js',
   'js/character.js',
   'js/app.js',
   'icons/icon-192.png',

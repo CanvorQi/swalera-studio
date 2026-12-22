@@ -28,8 +28,55 @@ const TO_SKIN = { C: 'o', 5: 'd', 6: 's', 7: 's', L: 'o', l: 'd', m: 'd', n: 's'
 const TO_GLOVE = { o: 'A', d: 'P', s: 'Q' };
 const TO_BOOT = { L: 'B', l: 'p', m: 'p', n: 'q' };
 
-// Returns 512 colours (or null) for one cell.
-function composeCell(c, dir, frame) {
+// Works on whatever the clothes drew, so every top and bottom gets the same curves.
+function shapeBody(cell, body, view, stage) {
+  const at = (x, y) => y * CELL_W + x;
+  // Pushes the edge pixel at x one step outwards (dir -1 left, +1 right), the inner colour filling in behind it.
+  const bulge = (x, y, dir, needsRoom) => {
+    if (!cell[at(x, y)] || !cell[at(x - dir, y)] || (needsRoom && cell[at(x + dir, y)])) return;
+    cell[at(x + dir, y)] = cell[at(x, y)];
+    cell[at(x, y)] = cell[at(x - dir, y)];
+  };
+  const tint = (x, y, amount) => {
+    if (cell[at(x, y)]) cell[at(x, y)] = shade(cell[at(x, y)], amount);
+  };
+  const chest = 18 - stage;
+  const hips = 24 - stage;
+  if (body === 'male') {
+    if (view !== 'S') for (const y of [chest - 2, chest - 1]) {
+      bulge(3, y, -1, true);
+      bulge(12, y, 1, true);
+    }
+    return;
+  }
+  const edge = (y, dir) => {
+    for (let x = dir < 0 ? 0 : CELL_W - 1; x >= 0 && x < CELL_W; x -= dir) if (cell[at(x, y)]) return x;
+    return -1;
+  };
+  const widen = (y, dir) => {
+    const x = edge(y, dir);
+    if (x > 0 && x < CELL_W - 1) bulge(x, y, dir, true);
+  };
+  if (view === 'S') {
+    bulge(4, chest, -1, false);
+    bulge(4, chest + 1, -1, false);
+    bulge(3, chest + 1, -1, true);
+    bulge(4, chest + 2, -1, false);
+    for (const y of [hips, hips + 1]) widen(y, 1);
+    return;
+  }
+  if (view === 'F') {
+    for (const x of [6, 9]) tint(x, chest, 0.25);
+    for (const x of [5, 6, 9, 10]) tint(x, chest + 1, -0.35);
+  }
+  for (const y of [hips, hips + 1]) {
+    widen(y, -1);
+    widen(y, 1);
+  }
+}
+
+// Returns 512 colours (or null) for one cell. wave: frame of the raised arm, or -1 for arms at rest.
+function composeCell(c, dir, frame, wave = -1) {
   const cell = new Array(CELL_W * CELL_H).fill(null);
   const palette = buildPalette(c);
   const stage = [0, 1, 2, 1, 2][frame];
@@ -46,7 +93,7 @@ function composeCell(c, dir, frame) {
         cell[at] = null;
         continue;
       }
-      const color = colors[remap ? remap(key, index) : key];
+      const color = colors[remap ? remap(key, index, x, y) : key];
       if (!color) throw new Error(`No colour for "${key}"`);
       cell[at] = color;
     }
@@ -60,11 +107,13 @@ function composeCell(c, dir, frame) {
   };
   const legs = LEGS[c.legs];
   const { bootFrom = 99 } = SHOES[c.shoes];
-  const leg = (key, index) => {
+  const legPart = (key, index) => {
     if ('Bpq'.includes(key)) return c.shoes === 'bare' ? TO_SKIN[key] : key;
     if (!legs.skirt && index >= bootFrom) return TO_BOOT[key];
     return index >= (legs.skinFrom ?? 99) ? TO_SKIN[key] : key;
   };
+  const { remap: stocking } = STOCKINGS[c.stockings];
+  const leg = (key, index, x, y) => (stocking ? stocking(legPart(key, index), x, y) : legPart(key, index));
 
   const heels = c.shoes === 'heels' && !stage && !legs.hidesShoes ? SHOES.heels : null;
 
@@ -81,16 +130,20 @@ function composeCell(c, dir, frame) {
     if (heels) put(heels.side);
     put(top.S);
     if (c.neck === 'cape') put(neck.S, { colors: neckColors });
-    put(ARMS.near[nearPose], { remap: sleeve });
+    if (wave >= 0) put(WAVE_ARMS.side[wave], { remap: (key, index, x) => sleeve(key, Math.max(0, 8 - x)) });
+    else put(ARMS.near[nearPose], { remap: sleeve });
   } else {
     if (view === 'F') put(neck.back, { colors: neckColors });
     put(legs.art.front[stage], { dy: 0, flip: otherFoot, remap: leg });
     if (heels) put(heels.front);
     put(top[view]);
     put(ARMS.front, { dy: -stage - (frame === 2 ? 1 : 0), remap: sleeve });
-    put(ARMS.front, { dy: -stage - (frame === 4 ? 1 : 0), flip: true, remap: sleeve });
+    if (wave >= 0) put(WAVE_ARMS.front[wave], { flip: true, remap: (key, index, x, y) => sleeve(key, Math.max(0, 17 - y)) });
+    else put(ARMS.front, { dy: -stage - (frame === 4 ? 1 : 0), flip: true, remap: sleeve });
     if (c.neck === 'cape') put(neck[view], { colors: neckColors });
   }
+
+  shapeBody(cell, c.body, view, stage);
 
   const hair = HAIR[c.hair];
   const hat = HATS[c.hat];
